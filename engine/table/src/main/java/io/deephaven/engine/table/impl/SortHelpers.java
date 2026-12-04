@@ -116,7 +116,7 @@ public class SortHelpers {
      * back off to Integer.MAX_VALUE - 32 safely. We're being very conservative with 1 << 30 instead.
      */
     @VisibleForTesting
-    static int megaSortSize = Configuration.getInstance().getIntegerWithDefault("QueryTable.sortChunkSize", 1 << 30);
+    static int megaSortSize = Configuration.getInstance().getIntegerWithDefault("QueryTable.megaSortSize", 1 << 30);
     /**
      * The size of each chunk of a sort in a mega-merge based sort.
      */
