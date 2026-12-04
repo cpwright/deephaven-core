@@ -856,9 +856,17 @@ public class SortHelpers {
         // noinspection unchecked
         final ColumnSource<Comparable<?>>[] originalIndexKeyColumns =
                 (ColumnSource<Comparable<?>>[]) dataIndex.keyColumns(columnSources);
+        // as in the sort itself, a comparator orders the key column's own values; only a key column in natural order
+        // is reinterpreted as the primitive its values order like
         // noinspection unchecked
-        final ColumnSource<Comparable<?>>[] indexKeyColumns =
-                (ColumnSource<Comparable<?>>[]) ReinterpretUtils.maybeConvertToPrimitive(originalIndexKeyColumns);
+        final ColumnSource<Comparable<?>>[] indexKeyColumns = new ColumnSource[originalIndexKeyColumns.length];
+        for (int ii = 0; ii < originalIndexKeyColumns.length; ++ii) {
+            // noinspection unchecked
+            indexKeyColumns[ii] = comparators[ii] == null
+                    ? (ColumnSource<Comparable<?>>) ReinterpretUtils
+                            .maybeConvertToPrimitive(originalIndexKeyColumns[ii])
+                    : originalIndexKeyColumns[ii];
+        }
         final SortMapping indexMapping =
                 getSortedKeys(order, originalIndexKeyColumns, indexKeyColumns, comparators, comparatorsRespectEquality,
                         null, indexRowSet, usePrev, ALLOW_SYMBOL_TABLE);
@@ -940,9 +948,11 @@ public class SortHelpers {
             final ColumnSource<Comparable<?>> originalIndexKeyColumn = indexTable.getColumnSource(
                     dataIndex.keyColumnNamesByIndexedColumn().get(originalColumnSources[0]),
                     originalColumnSources[0].getType());
+            // a comparator orders the key column's own values
             // noinspection unchecked
-            final ColumnSource<Comparable<?>> indexColumn =
-                    (ColumnSource<Comparable<?>>) ReinterpretUtils.maybeConvertToPrimitive(originalIndexKeyColumn);
+            final ColumnSource<Comparable<?>> indexColumn = comparators[0] == null
+                    ? (ColumnSource<Comparable<?>>) ReinterpretUtils.maybeConvertToPrimitive(originalIndexKeyColumn)
+                    : originalIndexKeyColumn;
 
             final SortMapping indexMapping =
                     getSortMappingOne(order[0], indexColumn, comparators[0], indexRowSet, usePrev);
